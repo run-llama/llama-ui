@@ -20,7 +20,6 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # This makes Actions fetch all Git history so that Changesets can generate changelogs with the correct commits
           fetch-depth: 0
 
       - name: Setup pnpm
@@ -30,6 +29,7 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
+          registry-url: 'https://registry.npmjs.org'
           # No dependency cache in a job that publishes or holds an app token: a cache written
           # by another workflow could poison it (zizmor cache-poisoning). setup-node v5+ caches
           # by default, hence the explicit false.
@@ -45,28 +45,28 @@ jobs:
         id: changesets
         uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
-          # This expects you to have a script called release which does a build for your packages and calls changeset publish
-          publish: pnpm release
-          version: pnpm version-packages
-          commit: "ci: version packages"
-          title: "ci: version packages"
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          publish-script: pnpm release
+          version-script: pnpm version-packages
+          commit-message: "ci: version packages"
+          pr-title: "ci: version packages"
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }} 
- 
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
       - name: Detect debugger publish and extract version
         if: steps.changesets.outputs.published == 'true'
         id: debugger_version
+        env:
+          PACKAGES: ${{ steps.changesets.outputs.published-packages }}
         run: |
-          PACKAGES='${{ steps.changesets.outputs.publishedPackages }}'
           echo "$PACKAGES" | jq .
           VERSION=$(echo "$PACKAGES" | jq -r '.[] | select(.name=="@llamaindex/workflow-debugger") | .version')
           if [ -n "$VERSION" ] && [ "$VERSION" != "null" ]; then
-            echo "published=true" >> $GITHUB_OUTPUT
-            echo "version=$VERSION" >> $GITHUB_OUTPUT
-            echo "tag=v$VERSION" >> $GITHUB_OUTPUT
+            echo "published=true" >> "$GITHUB_OUTPUT"
+            echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+            echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
           else
-            echo "published=false" >> $GITHUB_OUTPUT
+            echo "published=false" >> "$GITHUB_OUTPUT"
           fi
  
       - name: Trigger deploy-workflow-debugger (self dispatch)
