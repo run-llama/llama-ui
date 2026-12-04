@@ -2,6 +2,11 @@
   "name": "@llamaindex/workflow-debugger",
   "version": "0.2.43",
   "private": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/run-llama/llama-ui.git",
+    "directory": "packages/workflow-debugger"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",

@@ -16,6 +16,12 @@ jobs:
     environment: release
     name: Release
     runs-on: ubuntu-latest
+    # id-token lets npm publish through trusted publishing (OIDC). contents and
+    # pull-requests cover the version PR, tags, GitHub releases and the debugger dispatch.
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
     steps:
       - name: Checkout repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -29,11 +35,15 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
-          registry-url: 'https://registry.npmjs.org'
           # No dependency cache in a job that publishes or holds an app token: a cache written
           # by another workflow could poison it (zizmor cache-poisoning). setup-node v5+ caches
           # by default, hence the explicit false.
           package-manager-cache: false
+
+      # Trusted publishing needs npm >= 11.5.1; Node 22 ships npm 10. pnpm publish
+      # runs the npm on PATH, so changeset publish picks this one up.
+      - name: Install npm with OIDC support
+        run: npm install -g npm@11.6.2
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -50,8 +60,6 @@ jobs:
           version-script: pnpm version-packages
           commit-message: "ci: version packages"
           pr-title: "ci: version packages"
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Detect debugger publish and extract version
         if: steps.changesets.outputs.published == 'true'
