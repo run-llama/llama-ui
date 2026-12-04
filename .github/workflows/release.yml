@@ -34,16 +34,13 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '22'
+          # Trusted publishing needs npm >= 11.5.1. Node 24 bundles npm 11 (Node 22 has npm 10),
+          # and changeset publish -> pnpm publish hands off to that npm.
+          node-version: '24'
           # No dependency cache in a job that publishes or holds an app token: a cache written
           # by another workflow could poison it (zizmor cache-poisoning). setup-node v5+ caches
           # by default, hence the explicit false.
           package-manager-cache: false
-
-      # Trusted publishing needs npm >= 11.5.1; Node 22 ships npm 10. pnpm publish
-      # runs the npm on PATH, so changeset publish picks this one up.
-      - name: Install npm with OIDC support
-        run: npm install -g npm@11.6.2
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
