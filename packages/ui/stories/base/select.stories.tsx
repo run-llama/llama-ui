@@ -161,7 +161,7 @@ export const WithGroups: Story = {
           <SelectItem value="gpt-4.1-nano" label="GPT 4.1 nano" />
           <SelectItem value="gpt-4.1-mini" label="GPT 4.1 mini" />
           <SelectItem value="claude-3.5-sonnet" label="Claude 3.5 Sonnet" />
-          <SelectItem value="claude-sonnet-4.5" label="Claude Sonnet 4.5" />
+          <SelectItem value="claude-sonnet-4.6" label="Claude Sonnet 4.6" />
         </SelectGroup>
         <SelectGroup>
           <SelectLabel label="Text-Only" />
