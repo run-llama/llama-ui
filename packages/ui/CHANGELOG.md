@@ -1,5 +1,11 @@
 # @llamaindex/ui
 
+## 4.8.1
+
+### Patch Changes
+
+- 5700139: Remove the unused MDXEditor dependency so installing the UI library no longer pulls in Sandpack and Nodebox.
+
 ## 4.8.0
 
 ### Minor Changes
