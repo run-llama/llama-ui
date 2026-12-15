@@ -1,5 +1,12 @@
 # @llamaindex/workflow-debugger
 
+## 0.2.44
+
+### Patch Changes
+
+- Updated dependencies [5700139]
+  - @llamaindex/ui@4.8.1
+
 ## 0.2.43
 
 ### Patch Changes
